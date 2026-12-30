@@ -1,0 +1,1311 @@
+\ifdefined\XeTeXversion\else\ifdefined\pdfoutput\pdfoutput=1\fi\fi
+\documentclass[11pt]{amsart}
+\usepackage{iftex}
+\usepackage{amssymb,booktabs}
+\ifXeTeX
+  \usepackage[xetex,hidelinks]{hyperref}
+\else
+  \usepackage[hidelinks]{hyperref}
+\fi
+\hypersetup{
+  pdftitle={Primes in an Apery set and the regularity of a monomial curve},
+  pdfauthor={Raditya Muhyidin Wijaya},
+  pdfsubject={An elementary two-sided argument at the Frobenius number},
+  pdfkeywords={numerical semigroup, Apery set, regularity, Selberg sieve, Lean 4}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Ap}{\operatorname{Ap}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\wt}{\operatorname{Wt}}
+\newcommand{\cl}[1]{\texttt{#1}}
+\newcommand{\J}{\mathcal J}
+\newcommand{\D}{\mathcal D}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ph}{\varphi}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\allowdisplaybreaks[1]
+\begin{document}
+\title[Primes in an Ap\'ery set and regularity]{Primes in an Ap\'ery set and the regularity\\
+of a monomial curve}
+\author{Raditya Muhyidin Wijaya}
+\thanks{Independent Researcher. ORCID
+\href{https://orcid.org/0009-0000-7625-6596}{0009-0000-7625-6596}.}
+\date{30 December 2026}
+\subjclass[2020]{11D07, 11N36 (primary), 13D02, 20M14, 68V20 (secondary)}
+\keywords{Frobenius number, Ap\'ery set, numerical semigroup, projective
+monomial curve, Castelnuovo--Mumford regularity, Selberg sieve, Lean 4}
+
+\begin{abstract}
+Let $3\le a<b$ be coprime and put $d=ab-a-b$. For the semigroup
+$\langle a,b,d\rangle$ we describe the Ap\'ery set at $d$ by deleting
+one corner of a rectangle. The same description gives a basis modulo
+the two endpoint parameters of the projective monomial curve with
+exponents $0,a,b,d$. The coordinate ring is Cohen--Macaulay of regularity
+$a+b-5$. A theorem of Dai, Ding and Wang already supplies a prime
+in the Ap\'ery set below $d$. We give an elementary proof of the
+Ap\'ery assertion that uses both sides of $d$. A period-$72$
+log-factorial identity supplies primes in $(6d/7,8d/7]$, and a
+shifted Selberg sieve bounds the primes missed by the rectangle.
+For $a\ge31$ and $d>10^5$ the interval itself contains an
+Ap\'ery prime. The cancellation, last surviving degree and existence
+assertions are verified in Lean~4.33.1.
+\end{abstract}
+\maketitle
+
+\section{The question and the result}\label{sec:intro}
+Write $\N=\{0,1,\dots\}$ and take
+\begin{equation}\label{eq:hyp}
+ 2\le a<b,\qquad (a,b)=1,\qquad d=ab-a-b,\qquad b<d .
+\end{equation}
+Here $(a,b)$ denotes the greatest common divisor. The last inequality
+excludes $a=2$, since then $d=b-2$. Conversely, for $a\ge3$ and
+$b\ge a+1$ we have $d-b=(a-2)b-a>0$. Put
+\[
+ T=\langle a,b\rangle,\qquad S=\langle a,b,d\rangle,\qquad
+ \Ap(S,d)=\{z\in S:z-d\notin S\}.
+\]
+We regard negative integers as outside both semigroups. These Ap\'ery
+elements are exactly the least representatives in $S$ modulo $d$,
+since adding $d$ preserves membership. See \cite[Lemma~2.4]{rg}.
+
+For $z\in S$ let $\nu(z)$ be the least length $i+j+l$ of a
+representation $z=ai+bj+dl$ with $i,j,l\in\N$. Write $\wt(k,z)$
+if such a representation has length at most $k$. By convention a
+negative argument makes $\wt$ false. A weight $z$ \emph{survives}
+in degree $k$ if
+\begin{equation}\label{eq:surv}
+ \wt(k,z),\qquad \neg\wt(k-1,z),\qquad \neg\wt(k-1,z-d).
+\end{equation}
+
+\newpage
+\begin{theorem}\label{th:main}
+Under \eqref{eq:hyp} the following statements hold.
+\begin{enumerate}
+\item For every $z\in S$, $\nu(z+d)=\nu(z)+1$. In particular,
+$\wt(k,z)$ and $\wt(k,z+d)$ imply $\wt(k-1,z)$.
+\item The surviving pairs $(k,z)$ are precisely
+\[
+ (i+j,ai+bj),\qquad 0\le i\le b-2,\quad 0\le j\le a-2,
+ \quad(i,j)\ne(b-2,a-2).
+\]
+Their weights constitute $\Ap(S,d)$ and their largest degree is $a+b-5$.
+\item Some element of $\Ap(S,d)$ is a prime integer.
+\end{enumerate}
+\end{theorem}
+
+These assertions answer the revised question of Tien Doan
+\cite{mo}. The post initially allowed $(2,3)$. As Arlo observed
+in a comment, $d=1$ then gives the Ap\'ery set $\{0\}$. The author
+subsequently imposed $b<d$. On this domain the proposed equivalence
+between failure of Cohen--Macaulayness and $a=2$ amounts to
+Cohen--Macaulayness throughout. We make no assertion about the ring
+after reordering the exponents when $a=2$.
+
+\subsection*{Earlier results and the role of the interval}
+The classical two-generator Frobenius formula, often associated
+with Sylvester, gives $d=\max(\N\setminus T)$
+\cite[Proposition~2.13]{rg}. Ram\'irez Alfons\'in and Ska{\l}ba
+\cite[Theorem~1 and Conjecture~2]{rs} studied primes of $T$ up to
+this bound. Dai, Ding and Wang \cite[Theorem~1]{ddw} proved that
+there is such a prime for every coprime $2<a<b$. Since $d\notin T$,
+their prime is strictly below $d$, hence in $\Ap(S,d)$. Chen and Zhu
+\cite{cz} give the quantitative lower bound $0.005d/\log d$ for
+the count, with a strict inequality. Thus the prime assertion alone
+follows immediately from published results.
+
+Here we give a different proof, using neither the prime number theorem
+nor complex analysis nor the Riemann hypothesis. Allowing both halves
+of the Ap\'ery set makes it possible to prescribe the following
+interval in a substantial range.
+
+\begin{theorem}\label{th:local}
+If \eqref{eq:hyp} holds, $a\ge31$ and $d>10^5$, there is a prime
+$p\in\Ap(S,d)$ with $6d/7<p\le8d/7$.
+\end{theorem}
+
+The main point is to bound the lengths of the progressions that can
+contain excluded primes. Their residues have different shifts on the
+two sides. Section~\ref{sec:rows} keeps those shifts separate, then
+sums the lengths before comparing with a single log-factorial estimate.
+This proves Theorem~\ref{th:local} and handles the large values of $d$
+for $8\le a\le30$. The other ingredients are finite certificates and
+a character argument for $a=4,6$. Section~\ref{sec:lean} gives the
+precise scope of the formal verification.
+
+\section{The rectangle and the coordinate ring}\label{sec:rect}
+The identity $d+a+b=ab$ gives
+\begin{equation}\label{eq:reduce}
+ (b-1)a=d+b,\qquad (a-1)b=d+a,\qquad
+ (b-2)a+(a-2)b=2d .
+\end{equation}
+If $ai+bj=au+bv$ with nonnegative coordinates and $j<a$, then
+$j\equiv v\pmod a$, so $j\le v$. The analogous assertion holds for
+$i<b$. We use both inequalities to detect minimal length.
+
+\begin{lemma}\label{le:peel}
+Suppose $\wt(k,z)$. Either $\wt(k-1,z-d)$ holds, or
+$z=ai+bj\ne 2d$ with $i\le b-2$, $j\le a-2$, $i+j\le k$.
+In the latter case $z-d\notin S$.
+\end{lemma}
+\begin{proof}
+Remove a copy of $d$ if present. Otherwise, if $i\ge b-1$ or
+$j\ge a-1$, use the corresponding substitution in \eqref{eq:reduce}
+and remove the resulting $d$. Neither substitution increases length,
+even when $a=3$ and two copies of $b$ are replaced by $d+a$.
+In the remaining rectangle $z\le2d$. Equality requires $k\ge2$,
+so the representation $d+d$ again permits removal.
+
+If instead $z<2d$ and $z-d\in S$, then $z-d<d$ gives
+$z-d=au+bv$ with $u,v\ge0$. Consequently
+\[
+ a(i+1)+b(j+1)=a(b+u)+bv .
+\]
+Since $j+1<a$, the coordinate comparison gives $j+1\le v$,
+whereas $i+1<b+u$. This contradicts the equality.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}\,(1) and (2)]
+Apply Lemma~\ref{le:peel} to $z+d$ in minimum degree for
+$z\in S$. The second alternative is impossible, so removing $d$
+gives $\nu(z)\le\nu(z+d)-1$. Appending $d$ gives the reverse
+inequality. This also proves the asserted cancellation.
+
+A survivor must lie in the second alternative, with $k=i+j$ by
+\eqref{eq:surv}. Conversely, at every allowed point of the rectangle
+the exclusion proved in the lemma rules out any expression involving
+$d$. Coordinate comparison in both directions of the rectangle
+forces every representation to use at least $i$ copies of $a$ and
+$j$ copies of $b$. Hence the weight survives at exactly $i+j$.
+The lemma applied to a representation of any Ap\'ery element shows
+that we have exhausted the set. The rectangle has $(a-1)(b-1)=d+1$
+distinct weights, and only the corner of degree $a+b-4$ was removed.
+The point $(b-2,a-3)$ attains $a+b-5$.
+\end{proof}
+
+\begin{corollary}\label{co:ring}
+Over an infinite field $K$ let
+\[
+ B=K[v^d,u^av^{d-a},u^bv^{d-b},u^d]=K[X,Y,Z,W]
+ \ \subset K[u,v],
+\]
+where the letters on the right name the four displayed monomials
+in order, each of degree one. Then $B$ is Cohen--Macaulay and
+$\reg B=a+b-5$. The images of $Y^i Z^j$ indexed by the rectangle
+of Theorem~\ref{th:main}(2) form a basis of $B/(X,W)$.
+\end{corollary}
+\begin{proof}
+The distinct monomials $u^zv^{dk-z}$ for which $\wt(k,z)$ holds
+are a basis of $B_k$. Multiplication by $X$ preserves weight and
+multiplication by $W$ adds $d$. Thus cancellation is exactly
+injectivity of $W$ on $B/(X)$, since distinct weights remain distinct.
+The domain $B$ is finite over the polynomial ring $K[X,W]$ by
+$Y^d=X^{d-a}W^a$ and $Z^d=X^{d-b}W^b$. Thus $X,W$ form a linear
+system of parameters and a regular sequence in dimension two. The quotient basis is now
+\eqref{eq:surv}. Killing a regular linear form preserves regularity
+and an Artinian graded algebra has regularity equal to the last
+nonzero degree. Indeed, in a polynomial presentation, reduction
+modulo such a variable preserves the minimal graded free resolution
+by base change, and in dimension zero the only local cohomology is
+the module itself in cohomological degree zero.
+\end{proof}
+
+This is the coordinate ring regularity in Doan's question.
+Gimenez and Gonz\'alez-S\'anchez \cite[Proposition~2.6,
+Remark~3.6 and Theorem~3.7]{gg} give general criteria in terms of
+the homogeneous Ap\'ery and exceptional sets. Here the elementary
+removal lemma both proves cancellation and identifies each basis
+element explicitly. For example, $(a,b)=(4,9)$ gives $d=23$.
+The row $j=1$ contains $13,17,29,37$ as entries. All four
+are Ap\'ery primes, although the last two exceed $d$. The point
+$(7,1)$ gives weight $37$ in degree $8$, the last surviving degree.
+The deleted corner $(7,2)$ instead gives $46=2d$.
+
+\section{A finite certificate using opposite residues}\label{sec:cert}
+If $a$ is prime, take $p=a$. For composite $a$ the following
+observation allows one pair of primes to treat many values of $b$
+in several different residue classes at once.
+
+\begin{lemma}\label{le:pair}
+Let $b_0\le b$ and let primes $p,q$ satisfy
+\begin{equation}\label{eq:pair}
+ a<p\le q<a(b_0-1),\qquad a\mid p+q,\qquad ab\le2p .
+\end{equation}
+Then $p$ or $q$ belongs to $\Ap(S,d)$.
+\end{lemma}
+\begin{proof}
+Choose $0\le j<a$ with $bj\equiv p\pmod a$. The other prime
+has residue $b(a-j)$. Choose the smaller index $k$ and the
+corresponding prime $P$. Then
+\[
+ k\le\lfloor a/2\rfloor\le a-2,\qquad bk\le ab/2\le p\le P .
+\]
+Thus $P=ai+bk$ with $i\ge0$, and $ai\le P<a(b_0-1)$ implies
+$i\le b-2$. The deleted corner $2d$ is composite.
+\end{proof}
+
+\begin{proposition}\label{pr:finite}
+For composite $a$, Theorem~\ref{th:main}(3) holds if $d\le D_a$, where
+\begin{equation}\label{eq:cap}
+ D_a=\begin{cases}
+ 2^{90}& a\in\{8,10,12\},\\
+ 2^{38}& 8\le a\le30,\ a\notin\{8,10,12\},\\
+ 100000&\text{otherwise}.
+ \end{cases}
+\end{equation}
+\end{proposition}
+\begin{proof}
+Since $d\ge a(a-1)-1>(a-1)^2$, it suffices to check $a\le317$.
+For a fixed composite $a$ start at $b_0=a+1$. Check
+\eqref{eq:pair} with $b=b_0$. Lemma~\ref{le:pair} covers all
+admissible $b$ from $b_0$ through $\lfloor2p/a\rfloor$, inclusive.
+Replace $b_0$ by $\lfloor2p/a\rfloor+1$. The empty tail succeeds
+exactly when $(a-1)b_0-a>D_a$. As this expression increases with
+$b_0$, induction on the list proves coverage. For instance, for
+$a=4$ the first pair $(11,13)$ covers $b=5$ and the next pair
+$(17,19)$ starts at $6$ and reaches $8$.
+
+Here are reproducible details of the finite calculation. The arrays
+\cl{proofRows} and \cl{covers} in the supplement give the primality
+and coverage data. Index from zero. Each primality record contains
+$(P,g,I)$ where $I$ lists indices of earlier primes with multiplicity.
+The initial prime is $2$. For every later record,
+the primes $r_i$ indexed by $I$, counted with multiplicity, have
+product $P-1<2^{96}$. The remaining tests are
+\[
+ g^{P-1}\equiv1\pmod P,\qquad g^{(P-1)/r_i}\not\equiv1\pmod P
+ \quad(i\in I).
+\]
+Indeed, these tests force $g$ to have order $P-1$ in the unit
+group modulo $P$. Thus $\ph(P)\ge P-1$, proving primality.
+This is the Lucas criterion. The recursion for modular powering
+halves the exponent at most $96$ times.
+
+Each coverage record contains $a$ and an even list of prime indices.
+Read consecutive pairs and apply the preceding loop. The exact
+totals of the checked data are
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Composite moduli & Prime pairs\\
+\midrule
+$4,6$ & 28\\
+$8,10,12$ & 294\\
+Other composite $a$ from $8$ to $30$ & 488\\
+Composite $a$ from $31$ to $317$ & 673\\
+\midrule
+All $250$ moduli & 1483\\
+\bottomrule
+\end{tabular}
+\end{center}
+There are $608$ distinct primes used in the pairs and $905$ records
+including the primes needed recursively. The largest of the $608$ witnesses
+is $898095812485029534949178797$. The kernel checks all primality
+records and, for each $3\le a\le317$, either primality of $a$ or
+the entire coverage loop. The accompanying Python script independently
+reads and checks the same integers. No estimate for the least prime
+in a progression is used in generating a conclusion from the data.
+\end{proof}
+
+\section{Two log-factorial estimates}\label{sec:fact}
+All logarithms are natural. Define
+\[
+ F(y)=\log(\lfloor y\rfloor!),\quad h(y)=y\log y-y,\quad
+ \psi(y)=\sum_{n\le y}\Lambda(n),\quad
+ \theta(y)=\sum_{p\le y}\log p ,
+\]
+where $n$ ranges over positive integers, $p$ over primes and
+$\Lambda(p^j)=\log p$ for $j\ge1$, with zero elsewhere. For
+$0<y\le Z$ and $Z\ge1$ we use
+\begin{equation}\label{eq:F}
+ |F(y)-h(y)|\le1+\log Z.
+\end{equation}
+In fact, for $0<x\le y$ the increment $h(y)-h(x)$ lies between
+$(y-x)\log x$ and $(y-x)\log y$ by $1-t^{-1}\le\log t\le t-1$.
+Summing at consecutive integers gives
+$1\le F(m)-h(m)\le1+\log m$ for $m\ge1$. The increment from $m$
+to $y\in[m,m+1)$ is between zero and $\log y$. For $y<1$ use
+$0\le y(1-\log y)\le1$.
+
+For a list $E$ of signed nonzero integers write
+\[
+ F_E(X)=\sum_{k\in E}\operatorname{sgn}(k)F(X/|k|),\qquad
+ f_E(t)=\sum_{k\in E}\operatorname{sgn}(k)
+                     \left\lfloor\frac{t}{|k|}\right\rfloor .
+\]
+Expanding $\log m=\sum_{n\mid m}\Lambda(n)$ and interchanging the
+two finite sums gives
+\begin{equation}\label{eq:conv}
+ F_E(X)=\sum_{n\le X}\Lambda(n) f_E(\lfloor X/n\rfloor).
+\end{equation}
+When $\sum_{k\in E}1/k=0$, the least common multiple of the
+$|k|$ is a period of $f_E$. The same cancellation reduces the
+corresponding sum of $h$ terms to $-X\sum_{k\in E}\log|k|/k$.
+
+\begin{lemma}\label{le:cheb}
+For $y\ge1$,
+\begin{equation}\label{eq:cheb}
+ .92y-5(1+\log y)\le\psi(y)\le1.11y+5(1+\log y)^2.
+\end{equation}
+For $x\ge10^5$ we also have $0\le\psi(x)-\theta(x)\le6\sqrt x$.
+\end{lemma}
+\begin{proof}
+Take $E=(1,-2,-3,-5,30)$ as in Chebyshev's argument
+\cite[pp.~371--374]{ch}. Evaluating $f_E$ at $0,\ldots,29$ gives
+only $0,1$, with $1$ at $1,\ldots,5$. Hence
+\[
+ \psi(y)-\psi(y/6)\le F_E(y)\le\psi(y),\qquad
+ |F_E(y)-Ay|\le5(1+\log y),
+\]
+where $A=\frac7{15}\log2+\frac3{10}\log3+\frac16\log5$.
+The inequalities
+\[
+ .6931<\log2<.6932,\quad
+ \frac{19}{12}\le\frac{\log3}{\log2}\le\frac{65}{41},\quad
+ \frac{65}{28}\le\frac{\log5}{\log2}\le\frac73
+\]
+give $.92\le A\le.924$. The ratios follow by integer powers.
+For the upper bound induct on $\lfloor y\rfloor$. If $y/6<1$
+the remainder vanishes. Otherwise use $.924+1.11/6<1.11$ and
+$1+\log(y/6)\le\log y$, so that the extra $5(1+\log y)$ is
+absorbed by the difference of squares. The lower bound is immediate.
+
+The same period-$30$ check gives
+$t-1\le\lfloor t/2\rfloor+\lfloor t/3\rfloor+\lfloor t/5\rfloor$
+for $t\in\N$. Apply this with $t$ the number of positive powers
+of each prime up to $x$. Thus
+\[
+ \psi(x)-\theta(x)\le\psi(\sqrt x)+\psi(x^{1/3})+\psi(x^{1/5})
+ \le3\psi(\sqrt x).
+\]
+For later use, if $x\ge b_0\ge1$ and $C\ge\max(2,1+\log b_0)$,
+then
+\begin{equation}\label{eq:logscale}
+ \frac{(1+\log x)^2}{x}\le\frac{C^2}{b_0}.
+\end{equation}
+Indeed, with $v=\sqrt{x/b_0}$ we have $1+\log x\le C+2(v-1)\le Cv$.
+For $\sqrt x\ge316$ use \eqref{eq:logscale} at $\sqrt x$ with
+$b_0=316$, $C=7$. Since $1.11+5\cdot49/316<2$, the assertion
+follows from \eqref{eq:cheb}.
+\end{proof}
+
+\subsection*{An interval straddling the Frobenius number}
+Set $x=d$, $L=\log x$, $H=x/7$ and $I=(6H,8H]$. We compare
+logarithmic masses in units of $2H$. Applying \eqref{eq:cheb}
+separately at the endpoints would give a main coefficient of only
+$(8\cdot.92-6\cdot1.11)/2=.35$. The next combination raises this
+to $.642$.
+
+\begin{lemma}\label{le:72}
+For $x\ge10^5$ one has
+\begin{equation}\label{eq:supply}
+ \frac{\theta(8H)-\theta(6H)}{2H}>
+ P(x):=.642-\frac72\left(
+ \frac{9(L+2)+5(1+L)^2}{x}+\frac{6\cdot1.07}{\sqrt x}\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take $X=24H$ and
+\[
+ E=(3,-4,-6,8,-9,12,18,-24,-36).
+\]
+The reciprocal sum is zero and the period is $72$. For transparency
+the residues giving $f_E=1$ in one period are
+\[
+ 3,\quad 15\text{--}19,\quad21\text{--}27,\quad33\text{--}35,\quad
+ 39\text{--}43,\quad51,\quad57\text{--}67,\quad69\text{--}71.
+\]
+All other values are zero, by direct division. In particular the
+only hit before $15$ is $3$. Now $\lfloor X/n\rfloor=3$ picks out
+exactly $X/4<n\le X/3$. By \eqref{eq:conv},
+\[
+ F_E(X)\le\psi(8H)-\psi(6H)+\psi(X/15).
+\]
+Factoring the denominators into powers of $2$ and $3$ gives
+\[
+ -12\sum_{k\in E}\frac{\log |k|}{k}
+   =3\log2-\tfrac12\log3>1.530 .
+\]
+For the strict comparison use $3^{94}\le2^{149}$ and
+$\log2>.693147180$. The latter follows, for example, by summing
+$2\sum_{j=0}^{9}3^{-2j-1}/(2j+1)$. As $X/12=2H$, the lower
+bound from \eqref{eq:F} is $1.530(2H)-9(L+2)$. Also
+$X/15=(4/5)(2H)$, so the linear term of the correction costs
+$1.11\cdot4/5=.888$ in our units. Apply Lemma~\ref{le:cheb}
+and subtract the prime-power error only at the upper endpoint,
+using $\sqrt{8H}\le1.07\sqrt x$. This yields \eqref{eq:supply}.
+\end{proof}
+
+\section{The two small composite moduli}\label{sec:char}
+When $a=4$ or $6$ a single reduced residue already accounts for half
+the units. We use a signed divisor sum in these cases.
+
+\begin{lemma}\label{le:char}
+For $q=3$ or $4$, $(r,q)=1$ and an integer $X\ge10^5$, there
+exists a prime $p\equiv r\pmod q$ with $X/(q-1)<p\le X$.
+\end{lemma}
+\begin{proof}
+Let $\chi$ take the values $1,-1$ on the classes $1,-1$ modulo $q$
+and zero elsewhere. It is completely multiplicative. The partial sum
+$U(m)=\sum_{n\le m}\chi(n)$ equals $1$ if $1\le m\bmod q<q-1$,
+and $0$ otherwise. Thus $U=1$ on $[1,q-1)$ and $U=0$ on
+$[q-1,q+1)$ for integer arguments. Put
+\[
+ G(X)=\sum_{n\le X}\chi(n)\log n
+     =\sum_{n\le X}\Lambda(n)\chi(n)U(\lfloor X/n\rfloor).
+\]
+The second expression follows by divisor expansion. Induction using
+$U(m+1)-U(m)=\chi(m+1)$ gives
+$(U(m)-1)\log m\le G(m)\le U(m)\log m$ for $m\ge1$.
+
+Suppose the class $r$ is missed. Write $Y=X/(q-1)$ and $Z=X/(q+1)$.
+Every prime in $(Y,X]$ has sign $-\chi(r)$, so the corresponding term of
+$-\chi(r)G(X)$ is positive. Primes in $(Z,Y]$ have coefficient zero.
+The lower range costs at most $\psi(Z)$, and higher prime powers above
+$Z$ at most $\psi(X)-\theta(X)$ in absolute value.
+Since $\theta(X)-\theta(Y)\ge\psi(X)-\psi(Y)-(\psi(X)-\theta(X))$,
+we obtain
+\[
+ \psi(X)-\psi(Y)-\psi(Z)-2(\psi(X)-\theta(X))
+ \le -\chi(r)G(X)\le\log X .
+\]
+Use Lemma~\ref{le:cheb}, $Y+Z\le3X/4$, $\sqrt X\le X/316$
+and \eqref{eq:logscale} with $b_0=10^5$, $C=13$. Dividing by $X$
+would give
+\[
+ .92-1.11\cdot\tfrac34\le 16\cdot169/10^5+12/316,
+\]
+which is false. The factor $16$ covers the three errors with
+coefficient $5$ and the final logarithm.
+\end{proof}
+
+For $d>10^5$ take $X=d-1$, $r=b$. If $a=4$ use $q=4$.
+Then $p>(3b-5)/3$ and $p\equiv b\pmod4$ force $p\ge b$.
+If $a=6$ use $q=3$. Here $p>(5b-7)/2>b$, and oddness of $p$
+and $b$ gives $p\equiv b\pmod6$. In either case $p=b+ai<d$
+for some $i\in\N$, as required.
+
+\section{Counting the excluded progressions}\label{sec:rows}
+Assume henceforth that $a\ge8$ and $x=d>10^5$. Every prime in $I$
+exceeds $a$ since $a<\sqrt x+1$. To bound the primes in $I$ outside
+$\Ap(S,d)$ we first locate the two possible offsets.
+
+Given $n\in\N$, choose $0\le j<a$ with $bj\equiv n\pmod a$.
+If $n\ge bj$ then $n\in T$. Otherwise $bj=n+a(i+1)$ and
+$d=n+ai+b(a-1-j)$ for some $i\ge0$. In particular $n>d$
+implies $n\in T$. Also $d\notin T$ since the required index is
+$a-1$ and $b(a-1)>d$. This proves the Frobenius formula used above.
+
+If an excluded prime $p$ is below $d$, then $p\notin T$, so
+$d-p=ai+bj$. This also holds at equality with $i=j=0$. Above $d$
+we have $p\in T$, and exclusion gives $p-d\in S$. As $p-d<d$,
+this yields $p-d=ai+bj$. Both offsets have $7bj\le d<(a-1)b$.
+Thus $7j\le a-2$ and, since $d\equiv-b\pmod a$, the following
+rows cover every excluded prime.
+\begin{equation}\label{eq:rows}
+\begin{array}{ccl}
+ \text{interval} & p\bmod a & \text{condition}\\
+ (d-H,d-bj] & -(j+1)b & (j+1,a)=1\\
+ {[d+bj,d+H]} & (j-1)b & (j-1,a)=1
+\end{array}
+\end{equation}
+The unit tests follow from $p>a$. At $j=0$ the upper residue is
+$-b$, and it is harmless to include $d$ twice. Count the rows
+separately, even when their residues coincide.
+
+Let $\J$ be the list of indices from \eqref{eq:rows}, one copy per
+permitted sign, and set
+\begin{equation}\label{eq:dens}
+ N=\#\J,\qquad W=\sum_{j\in\J}(a-1-7j),\qquad
+ R=\frac{W}{2(a-1)\ph(a)},\qquad M=\frac N{2a}.
+\end{equation}
+For a nonempty row, the interval from the least to the greatest
+prime has diameter at most
+\begin{equation}\label{eq:diam}
+ H-bj\le H\frac{a-1-7j}{a-1}.
+\end{equation}
+The inequality uses $d\le(a-1)b$.
+
+\begin{lemma}\label{le:mass}
+Put $y=x/(7a)$. Suppose every closed integer interval $[u,v]$
+with $6x/7<u\le v$ contains at most $c(v-u)/\ph(a)+e$ primes
+in any one residue class modulo $a$, with $c,e\ge0$.
+If $I$ contains no Ap\'ery prime, then
+\begin{equation}\label{eq:mass}
+ P(x)<(L+.14)(cR+Me/y).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Sum the row estimates with \eqref{eq:diam}, allowing the same
+bound for empty rows. The result is at most $2HcR+Ne$ primes,
+each with logarithm at most $L+.14$ since $(8/7)^5<2$.
+Divide by $2H$ and use Lemma~\ref{le:72}.
+\end{proof}
+
+\begin{lemma}\label{le:tot}
+The bounds $R\le R_0$ and $M\le M_0$ in the first three columns of
+Table~\ref{tab:large} hold for all $a\ge8$, including primes.
+\end{lemma}
+\begin{proof}
+For $8\le a<500$ this is a direct calculation with integers.
+Start $W=N=0$. For $j=0,\ldots,\lfloor(a-2)/7\rfloor$, put
+\[
+ v_j={\bf1}_{(j+1,a)=1}+{\bf1}_{(j-1,a)=1}.
+\]
+Add $v_j(a-1-7j)$ to $W$ and $v_j$ to $N$. Count the units in
+$0,\ldots,a-1$ for $\ph(a)$. Test $W\le2(a-1)\ph(a)R_0$
+and $N\le2aM_0$ after clearing denominators. The maxima of $R$
+in the first four ranges truncated at $499$ are, respectively,
+$1/4,37/204,61/492,21/200$.
+
+For $a\ge50$, $N\le2(1+\lfloor(a-2)/7\rfloor)$ gives $M\le.16$.
+We prove
+\begin{equation}\label{eq:rest}
+ R\le\frac1{14}+\frac{1+2^{w-1}}{2\ph(a)},\qquad
+ w=\#\{p:p\mid a,\ p\text{ prime}\}.
+\end{equation}
+For a finite set of primes $E$ put $\delta_E=\prod_{p\in E}(1-1/p)$
+and, for positive integers $t,m$, let
+\[
+ T_E(t,m)=\sum_{\substack{k\ge1,\ mk<t\\p\nmid k\ (p\in E)}}(t-mk).
+\]
+For $E=\varnothing$ and $n=\lfloor(t-1)/m\rfloor$ the sum is
+$nt-mn(n+1)/2$. The deficit from $t^2/(2m)$ is
+$mn/2+(t-mn)^2/(2m)$, between $0$ and $t/2$.
+Thus the error about $t^2/(2m)-t/4$ is at most $t/4$.
+For a prime $p\notin E$ subtract $T_E(t,mp)$ from $T_E(t,m)$
+to get $T_{E\cup\{p\}}(t,m)$. The offsets $-t/4$ cancel at the
+first step. Induction gives, for nonempty $E$,
+\[
+ \left|T_E(t,m)-\frac{t^2}{2m}\delta_E\right|
+ \le 2^{|E|}t/4.
+\]
+Take $E$ to be the prime divisors of $a$. The two shifts in
+\eqref{eq:rows} give exactly
+\[
+ W=T_E(a+6,7)+T_E(a-8,7)+(a-1).
+\]
+The last term is the upper row at zero. Substitution of
+$\delta_E=\ph(a)/a$ and $(a-1)^2+49\le a(a-1)$ gives
+\eqref{eq:rest}.
+
+If $w\le4$, then $\ph(a)\ge8a/35$ by comparison with $2,3,5,7$.
+For $w\ge5$ we have $\ph(a)/2^w\ge15$ by taking the product of
+$(p-1)/2$ for the first five primes. All additional factors are
+at least one. At $a\ge500$ the second term in \eqref{eq:rest}
+is therefore at most
+\[
+ \max\left\{\frac{9\cdot35}{16a},\frac{17}{2\cdot480}\right\}.
+\]
+This gives $.111$ for $R$ and $.092$ from $1000$ onward.
+For $a\ge5000$ split instead at $w=5$. The first five primes
+give $\ph(a)\ge a/5$ when $w\le5$ and the first six give
+$\ph(a)/2^w\ge90$ when $w\ge6$. Now add to $1/14$ at most
+$\max\{85/(2a),33/(2\cdot5760)\}$, giving the stated $.08$.
+\end{proof}
+
+\section{Two upper bounds for one row}\label{sec:sieve}
+We need an error that is independent of the starting point. All
+intervals here have integer endpoints $u\le v$ and diameter $v-u$.
+
+\begin{lemma}[Shifted Selberg bound]\label{le:sieve}
+For any positive integer $a$, residue $r$ and integer $1\le z<u$,
+\begin{equation}\label{eq:sel}
+ \#\{p\in[u,v]:p\equiv r\pmod a\}
+ \le \frac{v-u}{\ph(a)H_z}+z^2,\qquad H_z=\sum_{n=1}^z\frac1n .
+\end{equation}
+Here and below $p$ runs over primes.
+\end{lemma}
+\begin{proof}
+We give the Selberg square argument with the constants needed here.
+For a classical application of these weights to progressions see
+Goldfeld \cite[Section~3]{gold}. Put
+\[
+ \D=\{m:1\le m\le z,\ m\text{ squarefree},\ (m,a)=1\},
+ \qquad J=\sum_{m\in\D}\frac1{\ph(m)} .
+\]
+We have $J\ge1$. First,
+\begin{equation}\label{eq:harm}
+ H_z\le\frac a{\ph(a)}J .
+\end{equation}
+Indeed split each $n\le z$ into a factor supported on the prime
+divisors of $a$ and a factor coprime to $a$. Extending the first
+sum of reciprocals gives at most $\prod_{p\mid a}(1-1/p)^{-1}$.
+Group the second parts by their radical $m\in\D$. The reciprocal
+sum for one radical is at most
+$\prod_{p\mid m}\sum_{j\ge1}p^{-j}=1/\ph(m)$, with the empty
+product covering $m=1$. Finite geometric sum bounds suffice in
+both steps.
+
+On $\D$ let $\mu(m)=(-1)^{\#\{p:p\mid m\}}$ and set
+\[
+ y_m=\frac{\mu(m)}{J\ph(m)},\qquad
+ \lambda_e=e\sum_{\substack{m\in\D\\e\mid m}}\mu(m/e)y_m .
+\]
+Then $\lambda_1=1$ and
+$\sum_{e\in\D,\,r'\mid e}\lambda_e/e=y_{r'}$ for $r'\in\D$.
+In fact $\D$ is closed under taking divisors, so the coefficient
+of $y_m$ for $r'\mid m$ is $\sum_{k\mid m/r'}\mu(k)$, equal to
+$1$ if $m=r'$ and $0$ otherwise. Also
+\[
+ J|\lambda_e|=\frac e{\ph(e)}
+ \sum_{\substack{k\in\D,\ ek\le z\\(k,e)=1}}\frac1{\ph(k)}
+ \le J .
+\]
+To see the last inequality, expand $e/\ph(e)=\sum_{s\mid e}1/\ph(s)$.
+The products $sk$ belong to $\D$ and are distinct since
+$s=(sk,e)$.
+
+Sum $(\sum_{e\in\D,\,e\mid n}\lambda_e)^2$ over the integers
+$n\in[u,v]$ in the prescribed class. Every prime contributes one,
+since $z<u$. For each pair $e,f$ the simultaneous divisibility
+condition adds one congruence modulo $[e,f]=\operatorname{lcm}(e,f)$,
+coprime to $a$. By the Chinese remainder theorem the count differs
+from $(v-u)/(a[e,f])$ by at most one. In detail, after translation
+to $[0,v-u]$, a class of residue zero contributes
+$1+\lfloor(v-u)/(a[e,f])\rfloor$. For a positive least residue
+the count is zero until the first hit and increases by one per
+period thereafter. Both formulas give the asserted error, including
+when $u=v$. Thus the total error is at most $|\D|^2\le z^2$.
+
+Finally, $(e,f)=\sum_{m\mid e,\,m\mid f}\ph(m)$ gives
+\[
+ \sum_{e,f\in\D}\frac{\lambda_e\lambda_f}{[e,f]}
+ =\sum_{m\in\D}\ph(m)
+    \left(\sum_{\substack{e\in\D\\m\mid e}}\frac{\lambda_e}{e}\right)^2
+ =\sum_{m\in\D}\ph(m)y_m^2=J^{-1}.
+\]
+The main term is $(v-u)/(aJ)$. Apply \eqref{eq:harm}.
+\end{proof}
+
+For $z\ge8$ we shall use
+\begin{equation}\label{eq:h8}
+ H_z\ge\log(z+1)+.5 .
+\end{equation}
+At $8$ this follows from $H_8=761/280$ and the upper bound on
+$\log3$ in Lemma~\ref{le:cheb}. The difference increases because
+$\log(1+1/(z+1))\le1/(z+1)$.
+
+\begin{lemma}[Counting modulo $30$]\label{le:wheel}
+In any one class modulo $a\ge1$ the number of integers in $[u,v]$
+coprime to $30$ is at most
+\[
+ \frac4{15}\frac{v-u}{\ph(a)}+2 .
+\]
+\end{lemma}
+\begin{proof}
+Let $g=(a,30)$ and $C_s(n)=\#\{0\le j<n:(s+aj,30)=1\}$.
+The two finite tests needed are
+\[
+ \ph(g)C_s(30)\le8g,\qquad
+ 15\ph(g)C_s(i+1)\le4gi+30\ph(g)\quad(0\le i<30).
+\]
+For a direct verification loop over $a,s=0,\ldots,29$. Start a
+counter at zero and, at each $i=0,\ldots,29$, add one precisely
+when $s+ai$ modulo $30$ belongs to $\{1,7,11,13,17,19,23,29\}$.
+Test the second inequality after each addition or omission, and the
+first at the end. This exhausts all steps and all starts modulo $30$.
+
+If the set counted is nonempty, let $s$ be the first member and
+$m=\lfloor(v-u)/a\rfloor$. The count is at most $C_s(m+1)$.
+Write $m=30k+i$. Periodicity and the two tests give
+$C_s(m+1)\le4gm/(15\ph(g))+2$. Now use
+$g/\ph(g)\le a/\ph(a)$, immediate from the prime products since
+$g\mid a$.
+\end{proof}
+
+\section{Comparison and completion of the proof}\label{sec:comp}
+For $a\ge8$ and $x=d>10^5$ we have
+\begin{equation}\label{eq:root}
+ L\ge11.5,\qquad \sqrt x\le7.1y,\qquad y=x/(7a).
+\end{equation}
+Indeed $2^{83}\le(10^5)^5$, and $a<\sqrt x+1$ gives
+$7a\le7.1\sqrt x$. Suppose that $I$ contains no Ap\'ery prime.
+All primes above $6x/7$ are coprime to $30$. Lemmas~\ref{le:mass}
+and~\ref{le:wheel} imply
+\begin{equation}\label{eq:small}
+ P(x)<(L+.14)\left(\tfrac4{15}R+2M/y\right).
+\end{equation}
+For any $t\ge2.1$ with $2t\le L$ put $z=\lfloor\exp t\rfloor$.
+Then $8\le z\le\sqrt x<6x/7$, and $H_z\ge t+.5$ by \eqref{eq:h8}.
+Lemmas~\ref{le:mass} and~\ref{le:sieve} give a second inequality,
+\begin{equation}\label{eq:large}
+ P(x)<(L+.14)\left(\frac{R}{t+.5}+M\exp(2t-\log y)\right).
+\end{equation}
+
+\begin{table}[t]
+\caption{Parameters for \eqref{eq:large}. The last column bounds
+$10^6$ times \eqref{eq:upper} from above.}\label{tab:large}
+\centering\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+$a$ & $R_0$ & $M_0$ & $\ell$ & $\alpha$ & $\beta$ & $B$ & $n$ & Upper\\
+\midrule
+$8,10,12$ & .250 & .125 & 60 & $11/25$ & 1 & 4.5 & 770 & 613094\\
+Other $8$--$30$ & .182 & .170 & 26 & $3/8$ & 1 & 5.4 & 170 & 604558\\
+$31$--$49$ & .125 & .160 & 17 & $1/3$ & 1 & 5.9 & 40 & 578680\\
+$50$--$999$ & .111 & .160 & 20 & $1/3$ & 1 & 8.9 & 40 & 612832\\
+$1000$--$4999$ & .092 & .160 & 24 & $1/3$ & 1 & 10.5 & 89 & 487574\\
+$\ge5000$ & .080 & .160 & 26 & $1/3$ & $1/2$ & 2 & 39 & 609130\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection*{A uniform lower comparison}
+For $11.5\le\ell\le L$ and $w\ge1$ with $\log w\le\ell/2$ we have
+$w\le\sqrt x$ and
+\begin{equation}\label{eq:low}
+ P(x)\ge Q(\ell,w):=.642-\frac72
+ \left(\frac{6(1+\ell)^2}{w^2}+\frac{6\cdot1.07}{w}\right).
+\end{equation}
+Indeed $9(L+2)\le(1+L)^2$. Apply \eqref{eq:logscale} with
+$b_0=w^2$, $C=1+\ell$. In particular $P(x)\ge Q(17,4000)>.62$
+when $L\ge17$.
+
+\subsection*{The unbounded ranges}
+Use the row of Table~\ref{tab:large} corresponding to $a$ when
+$L\ge\ell$. In the first five rows bound $\log(7a)$ from above
+using $7a\le84,210,343,7000,35000$, respectively. In the last
+use \eqref{eq:root} and $\log7.1\le2$. This gives
+$\log y\ge\beta L-B$. Choose
+\[
+ t=\alpha(\beta L-B),\qquad t_0=\alpha(\beta\ell-B).
+\]
+Every row satisfies $t_0\ge2.1$, $0<2\alpha\le1$, $0<\beta\le1$
+and $B\ge0$, so \eqref{eq:large} applies. The right side is at most
+\begin{equation}\label{eq:upper}
+ (\ell+.14)\left(\frac{R_0}{t_0+.5}+\frac{M_0}{n}\right).
+\end{equation}
+For the first term cross-multiply, using
+$(L-\ell)(\alpha B-.5+.14\alpha\beta)\ge0$.
+For the second write $c=(1-2\alpha)\beta$. The entries satisfy
+$c\ell\ge1$ and $\log n\le(1-2\alpha)(\beta\ell-B)$.
+Consequently
+\[
+ \log y-2t\ge\log n+c(L-\ell),\qquad
+ L+.14\le(\ell+.14)\exp(c(L-\ell)),
+\]
+the latter by $1+s\le\exp s$. This proves \eqref{eq:upper}.
+The final column gives a contradiction to $P(x)>.62$.
+
+\begin{table}[t]
+\caption{Intermediate ranges. The last two columns are rounded
+outwards in units of $10^{-6}$.}\label{tab:bands}
+\centering\small
+\begin{tabular*}{.95\textwidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
+\toprule
+$a\ge$ & $\ell$ & $u$ & $w$ & $R_0$ & $Q$ lower & \eqref{eq:small} upper\\
+\midrule
+31 & 11.5 & 12.5 & 300 & .125 & 530641 & 517061\\
+31 & 12.5 & 15 & 500 & .125 & 581751 & 573463\\
+31 & 15 & 17 & 1500 & .125 & 624630 & 597295\\
+50 & 17 & 20 & 4000 & .111 & 635957 & 607584\\
+1000 & 20 & 24 & 20000 & .092 & 640853 & 594977\\
+5000 & 24 & 26 & 100000 & .080 & 641773 & 558248\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection*{The intermediate ranges}
+For $a\ge31$ and $\ell\le L\le u$ in Table~\ref{tab:bands},
+restrict to $a$ at least the entry in the first column. We have
+$M\le.16$ and $R\le R_0$ by Lemma~\ref{le:tot}. Use
+$\log w\le\ell/2$ and \eqref{eq:root} to bound the right side
+of \eqref{eq:small} by
+\[
+ (u+.14)\left(\tfrac4{15}R_0+.32\cdot7.1/w\right).
+\]
+This is less than $Q(\ell,w)$ in every row, contradicting
+\eqref{eq:low}. All comparisons after the logarithm tests are rational.
+For reproducibility, to check $\log v\le b$ one can verify
+$v^k\le2^j$ and $.6932j\le kb$. In table order the pairs $(k,j)$
+for the six bounds $B$ and the six bounds on $\log n$ are
+\[
+\begin{array}{c|rrrrrr}
+ B &(5,32)&(4,31)&(2,17)&(5,64)&(7,106)&(6,17)\\
+ \log n &(5,48)&(7,52)&(3,16)&(3,16)&(21,136)&(7,37)\\
+ \log w &(4,33)&(1,9)&(3,32)&(1,12)&(3,43)&(1,17).
+\end{array}
+\]
+
+\begin{proof}[Proof of Theorem~\ref{th:local}]
+The first three intermediate ranges cover $11.5\le L\le17$.
+At $17$ the moduli through $49$ enter their unbounded range.
+At $20$ those through $999$ do so, at $24$ those through $4999$,
+and at $26$ all remaining moduli. Between successive thresholds
+Table~\ref{tab:bands} applies to precisely the moduli still needed.
+Thus absence of an Ap\'ery prime in $I$ is impossible.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{th:main}]
+After Sections~\ref{sec:cert} and~\ref{sec:char}
+and Theorem~\ref{th:local}, only composite $8\le a\le30$
+with $d>D_a$ remain. For $8,10,12$ we have $L>90\log2>60$,
+otherwise $L>38\log2>26$. Apply the first two rows of
+Table~\ref{tab:large}.
+\end{proof}
+
+\section{Formal Verification in Lean 4.33.1}\label{sec:lean}
+The file \cl{FrobeniusSemigroupAperyPrime.lean} imports Mathlib
+and the statement module \cl{OMAStatements.S\_mo\_514938}.
+The final declaration \cl{OMA.solution} has the type of
+\cl{OMA.S\_mo\_514938.main}. Only the type of the target is used.
+In the notation of this paper, the three conjuncts under
+\eqref{eq:hyp} are
+\[
+ \begin{aligned}
+ &(\neg\operatorname{Cancellation}(a,b,d)\ \longleftrightarrow\ a=2),\\
+ &\max\{k:\exists z,\ \operatorname{Survives}(a,b,d,k,z)\}=a+b-5,\\
+ &\exists p\text{ prime},\quad p\in S\ \land\
+                        \neg\exists u\in S,\ p=u+d .
+ \end{aligned}
+\]
+The first predicate is precisely the implication in
+Theorem~\ref{th:main}(1), quantified over $k,z\in\N$. The formal
+conclusion about the maximum includes attainment. The predecessor
+in \eqref{eq:surv} is encoded by an existential equality $k=l+1$,
+so that the degree-zero weight survives. The third predicate uses
+additive equalities to avoid truncated natural subtraction.
+
+\subsection*{Scope}
+The file works directly with bounded representations. It proves
+the removal and exclusion lemmas and the greatest surviving degree.
+The minimum-length formulation, the enumeration of the whole basis
+and the passage to the coordinate ring in Corollary~\ref{co:ring}
+are mathematical deductions here. The proof of
+Theorem~\ref{th:local} uses only exclusion of primes in $I$ in
+\eqref{eq:rows}. The Lean lemmas take the stronger contradiction
+hypothesis that there is no Ap\'ery prime anywhere. The localization
+is therefore a consequence of the argument in this article, outside
+the final formal statement.
+
+\subsection*{Verification record}
+The preserved source has $4732$ lines and $210\,102$ bytes in
+UTF-8 with LF endings. The recorded verdict is acceptance.
+The axiom report for \cl{OMA.solution} lists exactly
+\cl{[propext, Classical.choice, Quot.sound]}. The source SHA-256 is
+\begin{center}\ttfamily
+26bdcb4830a6b590185ed672d439d291\\
+50519d1156499a5e54dfe74f75b56ba5
+\end{center}
+The source header preserves the credits for the adapted formal
+arguments. The accompanying checks verify byte identity, the two
+certificate arrays, the periodic coefficients, the numerical bounds
+and the concordance. They do not invoke Lean.
+
+\subsection*{Concordance}
+Tables~\ref{tab:map1}--\ref{tab:map5} list the mathematical
+declarations and the unnamed instances. Table~\ref{tab:batches}
+collects the individual finite checks. Names are relative to
+\cl{MO514938} except for \cl{OMA.solution}. Private names follow
+their spelling in the source. Line numbers count the first import
+as line~1. The tables cover all 280 explicitly named declarations
+and seven anonymous instances.
+\clearpage
+\begin{table}[p]
+\caption{Semigroup arguments and finite certificates}\label{tab:map1}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{0.99\textwidth}{@{\extracolsep{\fill}}llr@{}}
+\toprule
+Mathematical step & Declaration & Line\\
+\midrule
+Frobenius hypotheses & \cl{frob\_data} & 33\\
+Coordinate comparison & \cl{coord\_le} & 43\\
+Top of rectangle & \cl{rect\_bound} & 50\\
+Exclusion after subtraction & \cl{rect\_exclusion} & 58\\
+Removal or rectangle & \cl{peel} & 78\\
+Cancellation equivalence & \cl{conjunct1\_cancellation} & 111\\
+Greatest surviving degree & \cl{conjunct2\_regularity} & 124\\
+\addlinespace
+Prime target & \cl{HasPrime} & 166\\
+Rectangle witness & \cl{apery\_prime\_of\_rect} & 170\\
+Witness below $d$ & \cl{apery\_prime\_of\_lt\_d} & 176\\
+Prime generator & \cl{apery\_prime\_of\_prime\_a} & 182\\
+Residue index & \cl{exists\_row} & 186\\
+Orientation at $d$ & \cl{row\_orientation} & 195\\
+Above the Frobenius number & \cl{above\_frob} & 210\\
+Two excluded families & \cl{excluded\_rows} & 218\\
+Opposite residues & \cl{opposite\_residue} & 289\\
+\addlinespace
+Binary powering & \cl{Cert.residue} & 327\\
+Powering in the residue ring & \cl{Cert.cast\_residue} & 333\\
+Lucas criterion & \cl{Cert.certify} & 352\\
+Record format & \cl{Cert.Row} & 369\\
+Cached list suffix & \cl{Cert.suffix} & 371\\
+Record lookup & \cl{Cert.row} & 375\\
+Integer at index & \cl{Cert.value} & 377\\
+Record test & \cl{Cert.Correct} & 379\\
+Decide record test & \emph{anonymous instance} & 389\\
+Induction on references & \cl{Cert.prime\_of\_correct} & 391\\
+Primality data & \cl{Cert.proofRows} & 408\\
+Coverage data & \cl{Cert.covers} & 1317\\
+Primality block & \cl{Cert.Chunk} & 1571\\
+Decide primality block & \emph{anonymous instance} & 1573\\
+Join primality blocks & \cl{Cert.join} & 1577\\
+All records checked & \cl{Cert.allRows} & 1632\\
+Certified primes & \cl{Cert.prime} & 1640\\
+\addlinespace
+Finite cutoff & \cl{finiteCap} & 1650\\
+Coverage recursion & \cl{Cert.walk} & 1659\\
+Modulus test & \cl{Cert.test} & 1668\\
+Modulus block & \cl{Cert.Band} & 1672\\
+Decide modulus block & \emph{anonymous instance} & 1674\\
+Join modulus blocks & \cl{Cert.combine} & 1678\\
+All moduli through $317$ & \cl{Cert.tested} & 1736\\
+Coverage proof & \cl{Cert.walk\_sound} & 1743\\
+Finite or prime case & \cl{conjunct3\_finite\_or\_prime\_a} & 1762\\
+\bottomrule
+\end{tabular*}
+\end{table}
+\begin{table}[p]
+\caption{Divisor sums and Chebyshev bounds}\label{tab:map2}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{0.99\textwidth}{@{\extracolsep{\fill}}llr@{}}
+\toprule
+Mathematical step & Declaration & Line\\
+\midrule
+Divisor reindexing & \cl{Analytic.sum\_Ioc\_sum\_divisors\_eq} & 1796\\
+Weighted convolution & \cl{Analytic.vonMangoldt\_weighted\_convolution} & 1826\\
+Logarithm convolution & \cl{Analytic.vonMangoldt\_log\_convolution} & 1846\\
+\addlinespace
+Log-factorial & \cl{Analytic.F} & 1850\\
+Main term & \cl{Analytic.h} & 1851\\
+Increment bounds & \cl{Analytic.h\_increment} & 1853\\
+Factorial recurrence & \cl{Analytic.F\_succ} & 1870\\
+Integer estimate & \cl{Analytic.F\_nat\_estimate} & 1874\\
+Between integers & \cl{Analytic.F\_estimate\_of\_bounds} & 1890\\
+Floor estimate & \cl{Analytic.F\_floor\_estimate} & 1906\\
+Uniform error & \cl{Analytic.F\_error} & 1911\\
+\addlinespace
+Mangoldt sum & \cl{Analytic.S} & 1922\\
+Integer values of $\psi$ & \cl{Analytic.psi\_nat} & 1925\\
+Divided factorial & \cl{Analytic.F\_div} & 1928\\
+\addlinespace
+Period-$30$ coefficient & \cl{Analytic.fC} & 1945\\
+Nonnegativity & \cl{Analytic.fC\_nonneg} & 1949\\
+Upper bound one & \cl{Analytic.fC\_le\_one} & 1951\\
+First five values & \cl{Analytic.fC\_eq\_one\_a} & 1953\\
+Values seven to nine & \cl{Analytic.fC\_eq\_one\_b} & 1955\\
+Real coefficient & \cl{Analytic.fC\_cast} & 1958\\
+Five factorials & \cl{Analytic.C} & 1965\\
+Expansion of $C$ & \cl{Analytic.C\_eq} & 1968\\
+Lower estimate for $\psi$ & \cl{Analytic.C\_le\_S} & 1979\\
+Interval partition & \cl{Analytic.sum\_split} & 1988\\
+Difference of sums & \cl{Analytic.S\_sub} & 1993\\
+Recursive inequality & \cl{Analytic.S\_upper\_aux1} & 1997\\
+\addlinespace
+Chebyshev constant & \cl{Analytic.A} & 2015\\
+Linear main term & \cl{Analytic.g\_comb} & 2018\\
+Lower bound on $\log 2$ & \cl{Analytic.log2\_gt} & 2029\\
+Upper bound on $\log 2$ & \cl{Analytic.log2\_lt} & 2031\\
+Lower bound on $\log 3$ & \cl{Analytic.log3\_ge} & 2034\\
+Upper bound on $\log 3$ & \cl{Analytic.log3\_le} & 2040\\
+Lower bound on $\log 5$ & \cl{Analytic.log5\_ge} & 2046\\
+Upper bound on $\log 5$ & \cl{Analytic.log5\_le} & 2052\\
+Lower bound on $A$ & \cl{Analytic.A\_ge} & 2058\\
+Upper bound on $A$ & \cl{Analytic.A\_upper} & 2062\\
+Error for $C$ & \cl{Analytic.C\_est} & 2067\\
+Recursion at $y/6$ & \cl{Analytic.psi\_upper} & 2080\\
+\addlinespace
+Two bounds on $\psi$ & \cl{Analytic.chebyshev\_bounds} & 2105\\
+Higher powers & \cl{Analytic.psi\_sub\_theta\_bound} & 2112\\
+Scaling a logarithm & \cl{Analytic.log\_scale} & 2123\\
+Scaling at $10^5$ & \cl{Analytic.log\_sq\_large} & 2140\\
+Prime-power error & \cl{Analytic.power\_error} & 2150\\
+\bottomrule
+\end{tabular*}
+\end{table}
+\begin{table}[p]
+\caption{Interval, character and weighted estimates}\label{tab:map3}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{0.99\textwidth}{@{\extracolsep{\fill}}llr@{}}
+\toprule
+Mathematical step & Declaration & Line\\
+\midrule
+Truncated sum & \cl{Analytic.cutoff} & 2163\\
+Reverse floor test & \cl{Analytic.flip\_div} & 2173\\
+Period-$72$ coefficient & \cl{Analytic.f72} & 2180\\
+Coefficient inequality & \cl{Analytic.f72\_bound} & 2184\\
+Nine factorials & \cl{Analytic.D} & 2208\\
+Upper bound by $\psi$ sums & \cl{Analytic.D\_le} & 2212\\
+Linear main term & \cl{Analytic.D\_main} & 2239\\
+Factorial lower bound & \cl{Analytic.D\_lower} & 2267\\
+Unscaled interval estimate & \cl{Analytic.interval\_raw} & 2290\\
+Prime mass in $I$ & \cl{Analytic.period72\_prime\_supply} & 2313\\
+\addlinespace
+Real character & \cl{Analytic.chi} & 2328\\
+Partial sum formula & \cl{Analytic.U} & 2329\\
+Multiplicativity & \cl{Analytic.chi\_mul} & 2335\\
+Partial sum increment & \cl{Analytic.U\_succ} & 2346\\
+Partial sum identity & \cl{Analytic.U\_sum} & 2355\\
+Weighted logarithm sum & \cl{Analytic.G} & 2361\\
+Inductive bounds & \cl{Analytic.G\_bounds} & 2364\\
+Absolute bound & \cl{Analytic.G\_abs} & 2380\\
+Opposite signs & \cl{Analytic.chi\_opposite} & 2387\\
+Character bound & \cl{Analytic.chi\_abs} & 2405\\
+Termwise comparison & \cl{Analytic.char\_term} & 2410\\
+Missing-class inequality & \cl{Analytic.char\_ineq} & 2449\\
+Scaled upper estimate & \cl{Analytic.scaled\_psi} & 2466\\
+Prime in either class & \cl{Analytic.prime\_in\_mod\_3\_4} & 2479\\
+\addlinespace
+Avoided prime factors & \cl{Analytic.sieveOK} & 2501\\
+Decide avoidance & \emph{anonymous instance} & 2502\\
+Truncated linear sum & \cl{Analytic.tri} & 2506\\
+Product density & \cl{Analytic.density} & 2509\\
+Remove one prime & \cl{Analytic.tri\_step} & 2512\\
+Sum of indices & \cl{Analytic.sum\_indices} & 2549\\
+Initial error & \cl{Analytic.tri\_base} & 2558\\
+Induction on primes & \cl{Analytic.tri\_est} & 2577\\
+Totient density & \cl{Analytic.density\_phi} & 2601\\
+Coprimality test & \cl{Analytic.tri\_coprime} & 2606\\
+\addlinespace
+Two row families & \cl{Analytic.rowSum} & 2623\\
+Total weight & \cl{Analytic.W\_num} & 2628\\
+Number of rows & \cl{Analytic.M\_cnt} & 2629\\
+Normalized weight & \cl{Analytic.R} & 2631\\
+Normalized count & \cl{Analytic.M} & 2632\\
+Index shift & \cl{Analytic.shift\_sum} & 2635\\
+Two triangular sums & \cl{Analytic.W\_eq} & 2642\\
+General weight bound & \cl{Analytic.R\_est} & 2678\\
+General count bound & \cl{Analytic.M\_est} & 2704\\
+\bottomrule
+\end{tabular*}
+\end{table}
+\begin{table}[p]
+\caption{Totient bounds and sieve preliminaries}\label{tab:map4}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.065}
+\begin{tabular*}{0.99\textwidth}{@{\extracolsep{\fill}}llr@{}}
+\toprule
+Mathematical step & Declaration & Line\\
+\midrule
+Compare products & \cl{Analytic.compare\_prod} & 2721\\
+Product below totient & \cl{Analytic.prod\_lower} & 2744\\
+\addlinespace
+First four primes & \cl{Analytic.first4} & 2760\\
+Outside the first four & \cl{Analytic.outside4} & 2763\\
+First five primes & \cl{Analytic.first5} & 2767\\
+Outside the first five & \cl{Analytic.outside5} & 2770\\
+First six primes & \cl{Analytic.first6} & 2774\\
+Outside the first six & \cl{Analytic.outside6} & 2777\\
+At most four factors & \cl{Analytic.density4} & 2782\\
+At most five factors & \cl{Analytic.density5} & 2802\\
+At least five factors & \cl{Analytic.many5} & 2822\\
+At least six factors & \cl{Analytic.many6} & 2840\\
+\addlinespace
+Sufficient error bound & \cl{Analytic.R\_of\_cost} & 2858\\
+From $500$ and $1000$ & \cl{Analytic.R\_medium} & 2864\\
+From $5000$ & \cl{Analytic.R\_large} & 2890\\
+\addlinespace
+Weight thresholds & \cl{Analytic.rCap} & 2902\\
+Count thresholds & \cl{Analytic.mCap} & 2906\\
+Integer accumulator & \cl{Analytic.accumulate} & 2909\\
+Accumulator identity & \cl{Analytic.accumulate\_eq} & 2913\\
+Row computation & \cl{Analytic.tabRow} & 2921\\
+Totient computation & \cl{Analytic.tabPhi} & 2926\\
+Totient identity & \cl{Analytic.tabPhi\_eq} & 2929\\
+Integer tests & \cl{Analytic.tabOK} & 2933\\
+Block of moduli & \cl{Analytic.Block} & 2937\\
+Decide block test & \emph{anonymous instance} & 2938\\
+Join blocks & \cl{Analytic.join} & 2942\\
+All $492$ tests & \cl{Analytic.small\_ok} & 3001\\
+Small moduli & \cl{Analytic.weighted\_small} & 3006\\
+Uniform row estimates & \cl{Analytic.weighted\_totative\_bounds} & 3026\\
+\addlinespace
+Geometric sum & \cl{Sieve.geom\_sum\_le\_inv} & 3058\\
+Reciprocal density & \cl{Sieve.totient\_div\_eq\_prod} & 3068\\
+Squarefree totient & \cl{Sieve.totient\_eq\_prod\_of\_squarefree} & 3089\\
+Supported factors & \cl{Sieve.sum\_smooth\_inv\_le} & 3113\\
+Fixed radical & \cl{Sieve.sum\_exact\_rad\_inv\_le} & 3185\\
+Product of prime set & \cl{Sieve.squarefree\_and\_primeFactors\_prod} & 3276\\
+Harmonic comparison & \cl{Sieve.harmonic\_le\_selberg\_J} & 3292\\
+\addlinespace
+Sign function & \cl{Sieve.muSign} & 3403\\
+Sign of product & \cl{Sieve.muSign\_mul} & 3406\\
+Square of sign & \cl{Sieve.muSign\_sq} & 3416\\
+Divisor cancellation & \cl{Sieve.sum\_divisors\_muSign} & 3420\\
+Inverse totient sum & \cl{Sieve.sum\_divisors\_inv\_totient} & 3461\\
+\addlinespace
+Nonzero residue & \cl{Sieve.card\_mod\_approx} & 3502\\
+Zero residue & \cl{Sieve.card\_mod\_zero\_approx} & 3552\\
+Shift by left endpoint & \cl{Sieve.shifted} & 3587\\
+Simultaneous congruence & \cl{Sieve.card\_ap\_dvd\_approx} & 3616\\
+Harmonic sum & \cl{Sieve.harmonicSum} & 3647\\
+\bottomrule
+\end{tabular*}
+\end{table}
+\begin{table}[p]
+\caption{Progressions, comparison and final assembly}\label{tab:map5}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.32}
+\begin{tabular*}{0.99\textwidth}{@{\extracolsep{\fill}}llr@{}}
+\toprule
+Mathematical step & Declaration & Line\\
+\midrule
+Shifted Selberg inequality & \cl{Sieve.selberg} & 3650\\
+Harmonic lower bound & \cl{Sieve.harmonic\_lower} & 3974\\
+\addlinespace
+Wheel count & \cl{Sieve.cnt} & 4006\\
+Count as a sum & \cl{Sieve.cnt\_eq} & 4010\\
+Wheel totient & \cl{Sieve.phi} & 4016\\
+Totient identity & \cl{Sieve.phi\_eq} & 4020\\
+One step and start & \cl{Sieve.wheelTest} & 4029\\
+Decide prefix tests & \emph{anonymous instance} & 4034\\
+All starts for one step & \cl{Sieve.wheelBlock} & 4036\\
+Decide block test & \emph{anonymous instance} & 4037\\
+All steps and starts & \cl{Sieve.wheelOk} & 4100\\
+Reduction of gcd & \cl{Sieve.same30} & 4134\\
+Reduction of count & \cl{Sieve.cnt\_reduce} & 4139\\
+Full periods and remainder & \cl{Sieve.cnt\_bound} & 4148\\
+Totient ratio & \cl{Sieve.ratio} & 4172\\
+Modulo-$30$ bound & \cl{Sieve.wheel} & 4184\\
+\addlinespace
+Power test for logarithms & \cl{Analytic.log\_upper} & 4231\\
+Supply function $P$ & \cl{Analytic.supply} & 4246\\
+Comparison function $Q$ & \cl{Analytic.low} & 4249\\
+Contradictory bounds & \cl{Analytic.Bounds} & 4252\\
+Lower comparison & \cl{Analytic.lower\_aux} & 4264\\
+Intermediate range & \cl{Analytic.band} & 4281\\
+Unbounded range & \cl{Analytic.big} & 4299\\
+Choice of parameters & \cl{Analytic.comparison} & 4358\\
+\addlinespace
+Primes in $I$ & \cl{Analytic.pool} & 4442\\
+Single-row hypothesis & \cl{Analytic.RowEstimate} & 4444\\
+Logarithmic mass & \cl{Analytic.pool\_mass} & 4450\\
+Coefficient per row & \cl{Analytic.kRow} & 4473\\
+Diameter estimate & \cl{Analytic.count\_row} & 4476\\
+Covering sum & \cl{Analytic.pool\_count} & 4509\\
+Scale $y$ & \cl{Analytic.scale} & 4568\\
+Normalized upper bound & \cl{Analytic.mass\_limit} & 4571\\
+Wheel and sieve bounds & \cl{Analytic.estimates} & 4593\\
+\addlinespace
+Large $d$ for $a\ge8$ & \cl{Analytic.tail} & 4660\\
+All cases beyond cutoff & \cl{Analytic.remaining} & 4694\\
+Three conjuncts & \cl{OMA.solution} & 4725\\
+\bottomrule
+\end{tabular*}
+\end{table}
+\begin{table}[p]
+\caption{Individual finite checks}\label{tab:batches}
+\centering\small
+\begin{minipage}{.99\textwidth}
+The prefixes \cl{Cert.batch}, \cl{Cert.c}, \cl{Analytic.b} and
+\cl{Sieve.wb} denote primality records, coverage tests, weighted
+row estimates and wheel steps, respectively. Each suffix is the
+first index of a block or the step modulo $30$. Read down each column.
+\end{minipage}\par\medskip
+\renewcommand{\arraystretch}{.99}
+\begin{tabular*}{.99\textwidth}{@{\extracolsep{\fill}}lrlr@{}}
+\toprule
+Declaration & Line & Declaration & Line\\
+\midrule
+\cl{Cert.batch0} & 1586 & \cl{Analytic.b264} & 2976\\
+\cl{Cert.batch64} & 1589 & \cl{Analytic.b296} & 2979\\
+\cl{Cert.batch128} & 1592 & \cl{Analytic.b328} & 2982\\
+\cl{Cert.batch192} & 1595 & \cl{Analytic.b360} & 2985\\
+\cl{Cert.batch256} & 1598 & \cl{Analytic.b392} & 2988\\
+\cl{Cert.batch320} & 1601 & \cl{Analytic.b424} & 2991\\
+\cl{Cert.batch384} & 1604 & \cl{Analytic.b456} & 2994\\
+\cl{Cert.batch448} & 1607 & \cl{Analytic.b488} & 2997\\
+\cl{Cert.batch512} & 1610 & \cl{Sieve.wb0} & 4039\\
+\cl{Cert.batch576} & 1613 & \cl{Sieve.wb1} & 4041\\
+\addlinespace
+\cl{Cert.batch640} & 1616 & \cl{Sieve.wb2} & 4043\\
+\cl{Cert.batch704} & 1619 & \cl{Sieve.wb3} & 4045\\
+\cl{Cert.batch768} & 1622 & \cl{Sieve.wb4} & 4047\\
+\cl{Cert.batch832} & 1625 & \cl{Sieve.wb5} & 4049\\
+\cl{Cert.batch896} & 1628 & \cl{Sieve.wb6} & 4051\\
+\cl{Cert.c3} & 1687 & \cl{Sieve.wb7} & 4053\\
+\cl{Cert.c8} & 1690 & \cl{Sieve.wb8} & 4055\\
+\cl{Cert.c10} & 1693 & \cl{Sieve.wb9} & 4057\\
+\cl{Cert.c12} & 1696 & \cl{Sieve.wb10} & 4059\\
+\cl{Cert.c14} & 1699 & \cl{Sieve.wb11} & 4061\\
+\addlinespace
+\cl{Cert.c19} & 1702 & \cl{Sieve.wb12} & 4063\\
+\cl{Cert.c25} & 1705 & \cl{Sieve.wb13} & 4065\\
+\cl{Cert.c32} & 1708 & \cl{Sieve.wb14} & 4067\\
+\cl{Cert.c64} & 1711 & \cl{Sieve.wb15} & 4069\\
+\cl{Cert.c96} & 1714 & \cl{Sieve.wb16} & 4071\\
+\cl{Cert.c128} & 1717 & \cl{Sieve.wb17} & 4073\\
+\cl{Cert.c160} & 1720 & \cl{Sieve.wb18} & 4075\\
+\cl{Cert.c192} & 1723 & \cl{Sieve.wb19} & 4077\\
+\cl{Cert.c224} & 1726 & \cl{Sieve.wb20} & 4079\\
+\cl{Cert.c256} & 1729 & \cl{Sieve.wb21} & 4081\\
+\addlinespace
+\cl{Cert.c288} & 1732 & \cl{Sieve.wb22} & 4083\\
+\cl{Analytic.b8} & 2952 & \cl{Sieve.wb23} & 4085\\
+\cl{Analytic.b40} & 2955 & \cl{Sieve.wb24} & 4087\\
+\cl{Analytic.b72} & 2958 & \cl{Sieve.wb25} & 4089\\
+\cl{Analytic.b104} & 2961 & \cl{Sieve.wb26} & 4091\\
+\cl{Analytic.b136} & 2964 & \cl{Sieve.wb27} & 4093\\
+\cl{Analytic.b168} & 2967 & \cl{Sieve.wb28} & 4095\\
+\cl{Analytic.b200} & 2970 & \cl{Sieve.wb29} & 4097\\
+\cl{Analytic.b232} & 2973 &  & \\
+\bottomrule
+\end{tabular*}
+\end{table}
+\clearpage
+\subsection*{Disclosure of AI assistance}
+OpenAI Codex and Google Antigravity assisted with mathematical
+development, formalization, literature searches, computational checks
+and manuscript preparation. The human author, Raditya Muhyidin
+Wijaya, takes full responsibility for the mathematics, code,
+references and conclusions.
+
+\begin{thebibliography}{9}
+
+\bibitem{cz}
+Y.-G. Chen and H. Zhu, \emph{Primes of the form $ax+by$},
+Front. Comb. Number Theory \textbf{1} (2026), 16--25,
+\href{https://doi.org/10.3934/fcnt.2026002}{doi:10.3934/fcnt.2026002}.
+
+\bibitem{ddw}
+T. Dai, Y. Ding and H. Wang,
+\emph{Note on a conjecture of Ram\'irez Alfons\'in and Ska{\l}ba},
+Discrete Math. \textbf{349} (2026), no.~1, 114671,
+\href{https://doi.org/10.1016/j.disc.2025.114671}{doi:10.1016/j.disc.2025.114671}.
+See also \href{https://arxiv.org/abs/2411.09446v4}{arXiv:2411.09446v4}.
+
+\bibitem{mo}
+Tien Doan, \emph{There always exists a prime number
+$p\in\mathrm{Ap}_{A}$}, MathOverflow,
+\href{https://mathoverflow.net/questions/514938/there-always-exists-a-prime-number-p-in-mathrmap-a}{question 514938},
+5 September 2026, \href{https://mathoverflow.net/posts/514938/revisions}{revised 8 September 2026}.
+See also the comments by Arlo and T. Doan, 7 September 2026.
+
+\bibitem{gg}
+P. Gimenez and M. Gonz\'alez-S\'anchez,
+\emph{Castelnuovo--Mumford regularity of projective monomial curves
+via sumsets}, Mediterr. J. Math. \textbf{20} (2023), article 287,
+\href{https://doi.org/10.1007/s00009-023-02482-3}{doi:10.1007/s00009-023-02482-3}.
+
+\bibitem{gold}
+D.~M. Goldfeld, \emph{A further improvement of the Brun--Titchmarsh
+theorem}, J. London Math. Soc. (2) \textbf{11} (1975), no.~4, 434--444,
+\href{https://doi.org/10.1112/jlms/s2-11.4.434}{doi:10.1112/jlms/s2-11.4.434}.
+
+\bibitem{rs}
+J.~L. Ram\'irez Alfons\'in and M. Ska{\l}ba,
+\emph{Primes in numerical semigroups},
+C. R. Math. \textbf{358} (2020), nos.~9--10, 1001--1004,
+\href{https://doi.org/10.5802/crmath.104}{doi:10.5802/crmath.104}.
+
+\bibitem{rg}
+J.~C. Rosales and P.~A. Garc\'ia-S\'anchez,
+\emph{Numerical Semigroups}, Developments in Mathematics, vol.~20,
+Springer, New York, 2009,
+\href{https://doi.org/10.1007/978-1-4419-0160-6}{doi:10.1007/978-1-4419-0160-6}.
+
+\bibitem{ch}
+P. Tchebichef, \emph{M\'emoire sur les nombres premiers},
+J. Math. Pures Appl. (1) \textbf{17} (1852), 366--390,
+\href{https://www.numdam.org/item/JMPA_1852_1_17__366_0/}{NUMDAM}.
+
+\end{thebibliography}
+\end{document}

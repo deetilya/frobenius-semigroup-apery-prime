@@ -1,0 +1,84 @@
+Primes in an Apery set and the regularity of a monomial curve
+Private verification record | 30 December 2026
+
+Preserved verification evidence
+-------------------------------
+Problem mo-514938 | source record PR #341689
+Proof target type_of% @OMA.S_mo_514938.main
+Mathlib revision 0df444a360eaa60ab8c11dca51a86af692955474
+Statement module OMAStatements.S_mo_514938
+Statement SHA-256 (original) 0c335a78335c10b0221b8434d6655e82d51118bc49d31117da6421dec644a83a
+Statement SHA-256 (LF) 4877bbc045ce960582a743df7447a774fd00ab42461394f896170dffdcced562
+Recorded errors []
+Toolchain pin and saved result
+leanprover/lean4:v4.33.1
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+"verdict": "accepted"
+
+The proof matches the original and the preserved verified copy byte for byte.
+The digest also matches the source record. The verdict records the theorem
+and the axiom list. The toolchain pin comes from the project configuration.
+No Lean process was run during packaging.
+
+Independent checks | Python 3.14.8
+-----------------------------------
+$ python -B code/verify.py
+Lean 4.33.1 | 4732 lines | 210102 bytes | UTF-8 LF | recorded verdict accepted
+Lean SHA-256 26bdcb4830a6b590185ed672d439d29150519d1156499a5e54dfe74f75b56ba5
+Concordance | 280 named declarations and 7 anonymous instances | all lines matched
+Lucas records 905 | composite moduli 250 | prime pairs 1483 [28, 294, 488, 673] | distinct witnesses 608
+Largest witness 898095812485029534949178797
+Periods 30 and 72 | binary coefficients | 36 hits modulo 72 | main term 3 log 2 - (log 3)/2
+Chebyshev constants, prime powers, characters modulo 3 and 4 | passed
+Selberg threshold 60 | upper per million 613094
+Selberg threshold 26 | upper per million 604558
+Selberg threshold 17 | upper per million 578680
+Selberg threshold 20 | upper per million 612832
+Selberg threshold 24 | upper per million 487574
+Selberg threshold 26 | upper per million 609130
+Wheel band 23/2 to 25/2 | lower and upper per million 530641 517061
+Wheel band 25/2 to 15 | lower and upper per million 581751 573463
+Wheel band 15 to 17 | lower and upper per million 624630 597295
+Wheel band 17 to 20 | lower and upper per million 635957 607584
+Wheel band 20 to 24 | lower and upper per million 640853 594977
+Wheel band 24 to 26 | lower and upper per million 641773 558248
+Weighted totals | 492 small moduli | maxima 1/4 37/204 61/492 21/200 | three tail thresholds
+Wheel | 900 step/start combinations | 27000 prefix inequalities
+Selberg square, inversion, harmonic and shifted-count controls | 96 cases
+Example (3, 4) | d 5 | last degree 2 | primes 2 | first 3
+Example (4, 9) | d 23 | last degree 8 | primes 4 | first 13
+Example (6, 25) | d 119 | last degree 26 | primes 15 | first 31
+Example (8, 9) | d 55 | last degree 12 | primes 9 | first 17
+Semigroups | 1525 pairs | dynamic programs through 3d | both row orientations
+TeX | ASCII | 21 pages | 39 distinct references resolved | 8 bibliography entries cited | clean log
+Both source archives | one matching manuscript.tex at root
+0333a72aed6a1a12bce9244885d30e74cf568b40e9cb8dcf4c8166777a5cd7fa paper/manuscript.tex
+960bc5874dbcf35c29a36f86d3835704d627c5de61c87e007758ccb44a3835b1 paper/manuscript.pdf
+9985a7ea61ef78ec967a66a4338e7bc2513f01ea1a8e31fce5f1ea18fa20e1fb arxiv/frobenius-semigroup-apery-prime-arxiv.tar.gz
+396f3d0706dcc02b30c023a2d626ea8a2d71171ac5c0797d4d593cdfc3e40fed arxiv/frobenius-semigroup-apery-prime-arxiv.zip
+PASS | independent checks complete | Lean was not rerun
+Exit code 0
+
+PDF reproduction
+----------------
+Original build | SOURCE_DATE_EPOCH=1798588800
+$ tectonic --keep-logs -Z deterministic-mode manuscript.tex
+Exit code 0
+$ python -B code/rebuild.py <path-to-tectonic.exe>
+Tectonic 0.17.0 | SOURCE_DATE_EPOCH=1798588800
+Executable SHA-256 99ffcfdbf1ebf8bdda9e791942e3d06aedb12463fddc33f07de6f5211c8bf08d
+tectonic --keep-logs -Z deterministic-mode manuscript.tex
+frobenius-semigroup-apery-prime-arxiv.tar.gz | clean log | identical PDF | 960bc5874dbcf35c29a36f86d3835704d627c5de61c87e007758ccb44a3835b1
+frobenius-semigroup-apery-prime-arxiv.zip | clean log | identical PDF | 960bc5874dbcf35c29a36f86d3835704d627c5de61c87e007758ccb44a3835b1
+PASS | two separate extractions and deterministic builds
+Exit code 0
+
+Document inspection
+-------------------
+TeX source | 54930 bytes | 0 non-ASCII bytes
+Final log | 0 undefined references | 0 undefined citations | 0 warnings
+Final log | 0 overfull boxes | 0 underfull boxes | 0 missing characters
+PDF | 21 pages | 196510 bytes | all 28 fonts embedded
+PDF | 11 distinct HTTPS targets | 0 local-file actions
+PDF | 287 of 287 concordance entries matched in text extracted from pages 15-20
+Visual inspection | all 21 pages
